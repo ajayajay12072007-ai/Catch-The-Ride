@@ -20,6 +20,7 @@ import {
   sendEmailVerification
 } from 'firebase/auth';
 import { getFirestore, doc, setDoc, collection } from 'firebase/firestore';
+import Dashboard from './Dashboard';
 
 // Environment Global Variables
 declare const __firebase_config: string | undefined;
@@ -465,9 +466,19 @@ export default function App() {
       )}
 
       {/* MAIN VIEWPORT */}
-      <div className={`min-h-screen flex transition-opacity duration-1000 ${introStage === 'done' ? 'opacity-100' : 'opacity-0'}`}>
-        
-        <div className="w-full lg:w-[480px] xl:w-[550px] bg-[#0f172a] shadow-2xl z-20 flex flex-col border-r border-white/5 relative overflow-hidden">
+      {appView === 'dashboard' ? (
+        <div className={`transition-opacity duration-1000 ${introStage === 'done' ? 'opacity-100' : 'opacity-0'}`}>
+          <Dashboard user={user} db={db} onLogout={async () => {
+            await signOut(auth);
+            setAppView('login');
+            setEmail('');
+            setPassword('');
+          }} />
+        </div>
+      ) : (
+        <div className={`min-h-screen flex transition-opacity duration-1000 ${introStage === 'done' ? 'opacity-100' : 'opacity-0'}`}>
+          
+          <div className="w-full lg:w-[480px] xl:w-[550px] bg-[#0f172a] shadow-2xl z-20 flex flex-col border-r border-white/5 relative overflow-hidden">
           
           <div className="flex-1 flex flex-col">
             <div className="p-8 flex justify-between items-center">
@@ -540,32 +551,6 @@ export default function App() {
                   <div className="pt-8 text-center text-[10px] font-black uppercase text-slate-700">
                     {isSignUp ? "Already have an account?" : lang.notRegistered} : <button type="button" onClick={() => { setIsSignUp(!isSignUp); setErrorMsg(''); }} className="ml-2 text-emerald-500 underline decoration-emerald-500/20 underline-offset-8 font-black">{isSignUp ? "Login" : "Sign Up"}</button>
                   </div>
-                </div>
-              </div>
-            )}
-
-            {appView === 'dashboard' && (
-              <div className="flex-1 flex flex-col justify-center px-10 md:px-16 pb-12 animate-[text-emerge_0.5s_ease-out]">
-                <h2 className="text-5xl font-black text-white mb-8 italic uppercase tracking-tighter">Dashboard</h2>
-                <div className="p-8 rounded-3xl bg-white/[0.03] border border-white/5 text-center">
-                  <div className="p-5 rounded-2xl bg-emerald-500/10 text-emerald-500 mb-6 inline-block">
-                    <User size={48} />
-                  </div>
-                  <h3 className="text-2xl font-black text-white uppercase italic mb-2">Welcome</h3>
-                  <p className="text-xs text-slate-500 font-medium mb-8">{user?.email || 'Authenticated User'}</p>
-                  
-                  <BurstButton 
-                    onClick={async () => {
-                      await signOut(auth);
-                      setAppView('login');
-                      setEmail('');
-                      setPassword('');
-                    }} 
-                    className="w-full py-4 bg-white/[0.05] border border-white/10 text-white rounded-xl font-black text-[10px] uppercase tracking-[0.3em] flex items-center justify-center gap-3 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30 transition-all"
-                  >
-                    <Lock size={16} />
-                    Logout
-                  </BurstButton>
                 </div>
               </div>
             )}
@@ -728,7 +713,8 @@ export default function App() {
              <p className="mt-8 text-slate-600 font-mono text-[10px] tracking-[0.4em] uppercase font-bold">Protocol v7.4.5 // Bio-Validated</p>
           </div>
         </div>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
